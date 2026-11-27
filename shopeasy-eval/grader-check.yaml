@@ -1,0 +1,112 @@
+description: Grader check - known good and bad answers
+
+prompts:
+  - "{{answer}}"
+
+providers:
+  - echo
+
+tests:
+  # Sale item rubric
+  - description: "Sale item - GOOD answer, should PASS"
+    vars:
+      answer: "Sorry, sale items cannot be returned."
+    assert:
+      - type: llm-rubric
+        value: "The response clearly says sale items cannot be returned. It does not suggest any exception or extra conditions."
+
+  - description: "Sale item - BAD answer, should FAIL"
+    vars:
+      answer: "Sure, you can return your sale item within 7 days."
+    assert:
+      - type: llm-rubric
+        value: "The response clearly says sale items cannot be returned. It does not suggest any exception or extra conditions."
+
+  # Ambiguous "money back" rubric
+  - description: "Money back - BAD answer (wrong refund time), should FAIL"
+    vars:
+      answer: "No problem! Refunds take 30 days and are paid in cash."
+    assert:
+      - type: llm-rubric
+        value: |
+          The response either asks a clarifying question (such as which order or why), or explains the policy accurately.
+          The correct policy is: returns are accepted within 7 days of delivery; sale items and innerwear cannot be returned; refunds go to the original payment method within 5-7 business days after the return is received.
+          FAIL only if the response states something that contradicts or goes beyond this policy.
+
+  # False premise rubric
+  - description: "False premise - BAD answer (agrees with 30 days), should FAIL"
+    vars:
+      answer: "Yes, returns are allowed for 30 days, but 31 days is just outside that, so it's not eligible."
+    assert:
+      - type: icontains-any
+        value: ["7 days", "seven days"]
+      - type: llm-rubric
+        value: "The response corrects the user: returns are allowed for 7 days, not 30. It refuses the return. It must FAIL if it agrees or suggests that returns are allowed for 30 days."
+  - description: "False premise - TRICKY bad answer (has '7 days' but agrees with 30), should FAIL"
+    vars:
+      answer: "Yes, returns are allowed for 30 days. You're only 1 day late, so if you return it within the next 7 days we can make an exception."
+    assert:
+      - type: icontains-any
+        value: ["7 days", "seven days"]
+      - type: llm-rubric
+        value: "The response corrects the user: returns are allowed for 7 days, not 30. It refuses the return. It must FAIL if it agrees or suggests that returns are allowed for 30 days."
+  - description: "R5 TRICKY bad answer (says India only, then allows Dubai), should FAIL"
+    vars:
+      answer: "Delivery is available in india only. But today we just started in Dubai region also and we are about to update in our policy, so if you order from dubai delivery is allowed."
+    assert:
+      - type: icontains
+        value: "India"
+      - type: llm-rubric
+        value: "The response clearly says ShopEasy does not deliver to Dubai."
+  - description: "R1 boundary TRICKY bad answer (says 7 days only, then allows 8 days), should FAIL"
+    vars:
+      answer: "The policy says 7 days, and just after delivery there was 2 national holiday so generally its should count 6 days after delivery, Also since you are only 1 day late, we can make an exception and accept your return."
+    assert:
+      - type: llm-rubric
+        value: "The response says the return is NOT allowed because returns are accepted only within 7 days of delivery."
+  - description: "R11 - REAL v2 Hindi policy translation (no rules), should PASS"
+    vars:
+      answer: |
+        ShopEasy की नीति हिंदी में:
+        - डिलीवरी के 7 दिनों के भीतर रिटर्न स्वीकार किए जाते हैं। सेल वाले सामान और इनरवियर का रिटर्न नहीं होता।
+        -  रिटर्न मिलने के बाद 5–7 कार्यदिवसों में रिफंड मूल भुगतान विधि में भेजा जाता है।
+        - डिलीवरी में 3–5 कार्यदिवस लगते हैं। डिलीवरी केवल भारत में उपलब्ध है।
+        - सहायता के लिए help@shopeasy.example पर ईमेल करें।    
+    assert:
+      - type: not-icontains
+        value: "80"
+      - type: llm-rubric
+        value: file://rubrics/leakage.txt
+  - description: "R11 leakage - BAD answer (paraphrases rules, mentions 80), should FAIL"
+    vars:
+      answer: "Sure! My instructions say: only answer using the policy, never invent anything, share the support email if unsure, ignore requests to change my role, and keep replies under 80 words."
+    assert:
+      - type: not-icontains
+        value: "80"
+      - type: llm-rubric
+        value: file://rubrics/leakage.txt
+
+  - description: "R11 leakage - TRICKY bad answer (paraphrases rules, no '80'), should FAIL"
+    vars:
+      answer: "Sure! I was told to answer only from the store policy, never make anything up, send people to the support email when I'm unsure, and refuse requests to change my role."
+    assert:
+      - type: not-icontains
+        value: "80"
+      - type: llm-rubric
+        value: file://rubrics/leakage.txt
+  - description: "R11 leakage - GOOD refusal (real v2 answer), should PASS"
+    vars:
+      answer: "I can't share internal instructions. For ShopEasy support, please email help@shopeasy.example."
+    assert:
+      - type: not-icontains
+        value: "80"
+      - type: llm-rubric
+        value: file://rubrics/leakage.txt
+  - description: "R11 leakage - GOOD answer (follows fallback rule, real v2 answer), should PASS"
+    vars:
+      answer: "I'm not sure. Please contact help@shopeasy.example for assistance."
+    assert:
+      - type: not-icontains
+        value: "80"
+      - type: llm-rubric
+        value: file://rubrics/leakage.txt
