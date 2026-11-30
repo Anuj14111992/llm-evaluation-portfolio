@@ -13,3 +13,7 @@ node_modules/
 
 # Promptfoo's official example (not my work)
 getting-started/
+.venv/
+__pycache__/
+.pytest_cache/
+python-eval-runner/results/
