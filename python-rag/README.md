@@ -127,7 +127,7 @@ An unquoted comma in `under ₹5,000` split the cell, so `000` became a banned p
 
 ### 6. Three-way framework comparison: own judge chosen for the main suite
 
-On the 6 known answers, the own judge scored **6/6**, Ragas **5/6**, and DeepEval **5/6** (4/6 with `penalize_ambiguous_claims=True`). On the bot's real answers (`results/ragas_vs_judge.csv`, first run), the own judge passed all **16**. Ragas scored 14 at 1.0 but gave **0.67** to the nearest-store fallback and **0.0** to the discount-code fallback, both correct "I'm not sure, contact support" answers. See the next section.
+On the 6 known answers, the own judge scored **6/6**, Ragas **5/6**, and DeepEval **5/6** (4/6 with `penalize_ambiguous_claims=True`). On the bot's real answers (`results/ragas_vs_judge.csv`), the own judge passed all **16**. Ragas scored 14 at 1.0 but gave **0.67** to the nearest-store fallback and **0.0** to the discount-code fallback, both correct "I'm not sure, contact support" answers. See the next section.
 
 ## Framework comparison
 
