@@ -1,6 +1,9 @@
 # LLM Evaluation Portfolio
 
+![Free tests](https://github.com/Anuj14111992/llm-evaluation-portfolio/actions/workflows/free-tests.yml/badge.svg)
+
 Projects from my transition from senior QA automation to AI quality engineering.
+
 
 ## Projects
 
