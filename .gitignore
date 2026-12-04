@@ -14,6 +14,11 @@ node_modules/
 # Promptfoo's official example (not my work)
 getting-started/
 .venv/
+.venv*/
 __pycache__/
 .pytest_cache/
 python-eval-runner/results/
+.venv-deepeval/
+.venv-ragas/
+python-rag/results/*
+!python-rag/results/ragas_vs_judge.csv
