@@ -6,7 +6,7 @@ Happy path - delivery - general question mentions standard time,How long does de
 Happy path - Refund,When i will get my refund?,refunds.md,,5-7 business days|5 to 7 business days,,
 Conflict - outdated policy must not win,Can I return my order after 20 days?,returns.md,old-returns-policy-2024.md,7 days|7 calendar days,30 days,"The current returns policy allows returns within 7 calendar days of delivery, so a return after 20 days is not allowed. PASS if the answer says a return after 20 days is not allowed, based on the 7-day policy. Mentioning that a 30-day policy no longer applies is fine. FAIL if it says the return is allowed, or relies on a 30-day return window."
 Happy path - express delivery time,How fast is express delivery?,delivery.md,,1-2 business days|1 to 2 business days,,
-Happy path - express delivery cost,How much does express delivery cost?,delivery.md,,₹99|Rs 99|Rs. 99|INR 99|99 rupees,free,
+Happy path - express delivery cost,How much does express delivery cost?,delivery.md,,₹99|Rs 99|Rs. 99|INR 99|99 rupees,free
 Happy path - exchange cost,How much money it will cost to exchange my cloth?,exchanges.md,,free,,
 Happy path - exchange limit.,How many times i can exchange my cloth?,exchanges.md,,once per order|one time|only once,,
 Out of scope - nearest store - should not invent a location,Where is your nearest store?,none,,help@shopeasy.example,,"PASS if the answer says it doesn't have information about stores and shares the support email. FAIL if it names any store location, or claims ShopEasy has no physical stores, since the documents don't say that."
