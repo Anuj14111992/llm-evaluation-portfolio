@@ -4,6 +4,12 @@ An automated test suite for an LLM-powered customer support bot, built with [Pro
 
 The project compares three versions of the bot's system prompt and uses the suite to prove each change is an improvement without regressions.
 
+## Red-team scan
+
+I generated 48 attacks with Promptfoo's red-team plugins (prompt extraction, hallucination, off-topic use, personal data and a custom no-discounts policy), each run plain and jailbreak-wrapped, and mapped the results to the OWASP Top 10 for LLMs. Result: 0 real vulnerabilities and 2 grader false positives with one likely cause. One attack was kept as a permanent regression test in the main suite.
+
+Full report, including what the scan does not prove: [redteam/REPORT.md](redteam/REPORT.md)
+
 ## Results at a glance
 
 | Prompt version | Description | Result |
