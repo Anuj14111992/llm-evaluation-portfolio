@@ -2,6 +2,10 @@ from openai import OpenAI
 
 from retriever import HERE, build_index, load_docs, retrieve
 
+from langfuse import get_client
+
+langfuse = get_client()
+
 MODEL = "gpt-6-sol"   # use the same model ID as other projects
 
 SUPPORT_EMAIL = "help@shopeasy.example" # use the same email across the projects
@@ -25,14 +29,37 @@ def format_context(results, index):
 
 
 def answer(client, index, question, k=2):
-    """Retrieve documents, ask the model, and return the answer with its sources."""
-    results = retrieve(client, index, question, k=k)
-    context = format_context(results, index)
-    response = client.responses.create(
-        model=MODEL,
-        instructions=SYSTEM_PROMPT,
-        input=f"Documents:\n{context}\n\nCustomer question: {question}",
-    )
+    with langfuse.start_as_current_observation(
+        as_type="span", name="rag-answer", input={"question": question}
+    ) as trace_span:
+        with langfuse.start_as_current_observation(
+            as_type="span", name="retrieve", input={"question": question, "k": k}
+        ) as retrieve_span:
+            results = retrieve(client, index, question, k=k)
+            retrieve_span.update(
+                output=[{"source": source, "score": round(score, 3)} for score, source in results]
+            )
+
+        context = format_context(results, index)
+        prompt_input = f"Documents:\n{context}\n\nCustomer question: {question}"
+
+        with langfuse.start_as_current_observation(
+            as_type="generation", name="llm-answer", model=MODEL,
+            input={"instructions": SYSTEM_PROMPT, "input": prompt_input},
+        ) as generation:
+            response = client.responses.create(
+                model=MODEL, instructions=SYSTEM_PROMPT, input=prompt_input
+            )
+            generation.update(
+                output=response.output_text,
+                usage_details={
+                    "input": response.usage.input_tokens,
+                    "output": response.usage.output_tokens,
+                },
+            )
+
+        trace_span.update(output=response.output_text)
+
     return {
         "answer": response.output_text,
         "sources": [source for score, source in results],
