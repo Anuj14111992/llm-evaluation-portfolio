@@ -153,3 +153,19 @@ Both frameworks miss one case, but opposite ones. Ragas is too strict on honest 
 - **The judge uses the same model as the bot** (`gpt-6-sol`). It may share the bot's blind spots and be lenient on its own style of answer.
 - **No CI yet.** The tests run by hand. Live tests cost money and vary between runs, so a CI setup needs a plan for retries or pass thresholds.
 - **Markdown formatting isn't tested.** The bot sometimes returns markdown, e.g. `**once per order**` in the exchange-limit answer. In a plain-text chat widget that would show literal asterisks. No check catches it yet.
+
+## Chat UI and Playwright tests
+
+A small FastAPI server (`web/server.py`) streams the bot's answers to a chat page (`web/index.html`). Playwright tests in `ui-tests/` check what the UI owns, not the AI's wording:
+
+- **5 mocked tests** (`page.route` returns a fixed answer): empty input, messages, typing indicator, server errors, and that bot output is shown as plain text, never HTML (OWASP LLM05).
+- **1 live test** (`@live`): a real question, with loose checks (mentions 7 days, no SAVE50) and a streaming check that counts page updates.
+
+Both safety checks were proven with mutations: switching `textContent` to `innerHTML` failed the LLM05 test, and sending the whole answer at once dropped the update count from 30–43 to 2 and failed the streaming test.
+
+Run from `ui-tests/` (Playwright starts the server; `OPENAI_API_KEY` must be set):
+
+    npm install
+    npx playwright install chromium
+    npx playwright test --grep-invert @live
+    npx playwright test --grep @live

@@ -22,3 +22,7 @@ python-eval-runner/results/
 .venv-ragas/
 python-rag/results/*
 !python-rag/results/ragas_vs_judge.csv
+node_modules/
+test-results/
+playwright-report/
+!python-rag/web/index.html

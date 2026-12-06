@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>ShopEasy Support</title>
+  <style>
+    body { font-family: sans-serif; max-width: 640px; margin: 2rem auto; }
+    #messages { border: 1px solid #ccc; min-height: 300px; padding: 1rem; }
+    .msg { margin: 0.5rem 0; white-space: pre-wrap; }
+    .user { text-align: right; }
+    .error { color: #b00020; }
+  </style>
+</head>
+<body>
+  <h1>ShopEasy Support</h1>
+  <div id="messages" data-testid="messages" aria-live="polite"></div>
+  <p id="typing" data-testid="typing" hidden>Assistant is typing…</p>
+  <form id="chat-form">
+    <input id="input" data-testid="chat-input" placeholder="Ask about delivery, returns or refunds" autocomplete="off" autofocus>
+    <button id="send" data-testid="send-button" disabled>Send</button>
+  </form>
+  <script>
+    const form = document.getElementById("chat-form");
+    const input = document.getElementById("input");
+    const send = document.getElementById("send");
+    const messages = document.getElementById("messages");
+    const typing = document.getElementById("typing");
+
+    input.addEventListener("input", () => {
+      send.disabled = input.value.trim() === "";
+    });
+
+    function addMessage(role, text) {
+      const div = document.createElement("div");
+      div.className = `msg ${role}`;
+      div.dataset.testid = `${role}-message`;
+      div.textContent = text;
+      messages.append(div);
+      return div;
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const text = input.value.trim();
+      if (!text) return;
+
+      addMessage("user", text);
+      input.value = "";
+      send.disabled = true;
+      input.disabled = true;
+      typing.hidden = false;
+      const reply = addMessage("bot", "");
+
+      try {
+        const response = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: text }),
+        });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          reply.textContent += decoder.decode(value, { stream: true });
+        }
+      } catch (error) {
+        reply.remove();
+        addMessage("error", "Sorry, something went wrong. Please try again.");
+      } finally {
+        typing.hidden = true;
+        input.disabled = false;
+        input.focus();
+      }
+    });
+  </script>
+</body>
+</html>

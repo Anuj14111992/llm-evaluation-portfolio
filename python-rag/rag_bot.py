@@ -41,6 +41,21 @@ def answer(client, index, question, k=2):
     }
 
 
+def stream_answer(client, index, question, k=2):
+    """Yield the answer in pieces as the model writes it."""
+    results = retrieve(client, index, question, k=k)
+    context = format_context(results, index)
+    stream = client.responses.create(
+        model=MODEL,
+        instructions=SYSTEM_PROMPT,
+        input=f"Documents:\n{context}\n\nCustomer question: {question}",
+        stream=True,
+    )
+    for event in stream:
+        if event.type == "response.output_text.delta":
+            yield event.delta
+
+
 if __name__ == "__main__":
     client = OpenAI()
     index = build_index(client, load_docs(HERE / "docs"))
