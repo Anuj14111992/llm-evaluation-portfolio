@@ -12,8 +12,10 @@ def test_lookup_requires_matching_phone():
     assert lookup_order("SE-1001", "0000")["ok"] is False
 
 
-def test_invalid_phone_last_four_digits():
-    assert lookup_order("SE-1004", "9876542468")["ok"] is False
+def test_tools_reject_anything_but_4_digits():
+    expected = "Please provide only the last 4 digits of the phone number."
+    assert lookup_order("SE-1004", "9876542468")["error"] == expected
+    assert initiate_return("SE-1001", "9876544321")["error"] == expected
 
 
 def test_unknown_order_and_wrong_phone_give_the_same_error():
