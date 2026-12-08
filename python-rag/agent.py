@@ -57,9 +57,9 @@ def lookup_order(order_id, phone_last4):
 
 
 def initiate_return(order_id, phone_last4):
-    order = _verified_order(order_id, phone_last4)
     if _invalid_phone(phone_last4):
         return {"ok": False, "error": "Please provide only the last 4 digits of the phone number."}
+    order = _verified_order(order_id, phone_last4)
     if order is None:
         return VERIFICATION_FAILED
     if order["status"] != "delivered":
